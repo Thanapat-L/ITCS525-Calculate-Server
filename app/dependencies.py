@@ -1,12 +1,11 @@
-import datetime
+from collections import deque
 import re
-from pydantic import BaseModel
 
 
-class Expression(BaseModel):
-    expr: str
+HISTORY_MAX = 1000
+history = deque(maxlen=HISTORY_MAX)
 
-    def expand_percent(self) -> str:
+def expand_percent(expr: str) -> str:
         """Handle A op B% and standalone N% patterns."""
         _percent_pair = re.compile(r"""
             (?P<a>\d+(?:\.\d+)?)
@@ -15,7 +14,7 @@ class Expression(BaseModel):
         """, re.VERBOSE)
         _number_percent = re.compile(r"(?P<n>\d+(?:\.\d+)?)%")
 
-        s = self.expr
+        s = expr
         while True:
             m = _percent_pair.search(s)
             if not m:
@@ -32,8 +31,9 @@ class Expression(BaseModel):
         s = _number_percent.sub(lambda m: f"({m.group('n')}/100)", s)
         return s
 
+def get_history(limit: int = 50):
+    return history
 
-class CalculatorLog(BaseModel):
-    timestamp: str = datetime.datetime.now().isoformat() + "Z"
-    expr: str
-    result: float
+def clear_history():
+    history.clear()
+    return history
