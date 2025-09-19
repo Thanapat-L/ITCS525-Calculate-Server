@@ -12,4 +12,4 @@ def Retrun_history(history = Depends(get_history)):
 @route.delete("/history")
 def Delete_history(history = Depends(get_history)):
     history.clear()
-    return
+    return {"ok": True, "cleared": True}
