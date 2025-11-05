@@ -1,0 +1,29 @@
+services:
+  backend:
+    build:
+      context: .                 
+      dockerfile: app/Dockerfile 
+    container_name: calculator_app
+    ports:
+      - "34242:5000"              
+    depends_on:
+      - database
+    environment:
+      DB_URL: "mysql+mysqlconnector://root:password@database:3306/appdb"
+    volumes:
+      - ./app:/app
+
+  database:
+    image: mysql:8.0
+    container_name: calculator_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+      MYSQL_DATABASE: appdb
+    ports:
+      - "54242:3306"
+    volumes:
+      - dbdata:/var/lib/mysql
+
+volumes:
+  dbdata:
